@@ -1,5 +1,12 @@
 plugins { id 'com.android.application' }
 
+// Build number from GitHub Actions (1 when built on a PC)
+def runNumber = Integer.parseInt(System.getenv('GITHUB_RUN_NUMBER') ?: '1')
+// Optional fixed signing key: add KEYSTORE_B64 and KEYSTORE_PASSWORD as repository secrets
+def ksFile = file('release.jks')
+def ksPassword = System.getenv('KEYSTORE_PASSWORD')
+def hasKeystore = ksFile.exists() && ksPassword
+
 android {
     namespace 'kr.shinhan.taxiledger'
     compileSdk 35
@@ -7,25 +14,27 @@ android {
         applicationId 'kr.shinhan.taxiledger'
         minSdk 26
         targetSdk 35
-        versionCode (System.getenv('GITHUB_RUN_NUMBER') ?: '1') as int
-        versionName "1.0." + (System.getenv('GITHUB_RUN_NUMBER') ?: '1')
+        versionCode runNumber
+        versionName "1.0." + runNumber
     }
-    signingConfigs {
-        release {
-            def ks = file('release.jks')
-            if (ks.exists()) {
-                storeFile ks
-                storePassword System.getenv('KEYSTORE_PASSWORD')
+    if (hasKeystore) {
+        signingConfigs {
+            release {
+                storeFile ksFile
+                storePassword ksPassword
                 keyAlias 'taxiledger'
-                keyPassword System.getenv('KEYSTORE_PASSWORD')
+                keyPassword ksPassword
             }
         }
     }
     buildTypes {
         release {
             minifyEnabled false
-            signingConfig file('release.jks').exists() ? signingConfigs.release : signingConfigs.debug
+            signingConfig hasKeystore ? signingConfigs.release : signingConfigs.debug
         }
     }
-    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
 }
