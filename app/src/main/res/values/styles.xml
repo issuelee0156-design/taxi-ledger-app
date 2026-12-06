@@ -4,8 +4,9 @@
         <item name="android:windowBackground">@color/bg</item>
         <item name="android:statusBarColor">@color/bg</item>
         <item name="android:navigationBarColor">@color/bg</item>
+        <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowSplashScreenBackground" tools:targetApi="31" xmlns:tools="http://schemas.android.com/tools">@color/bg</item>
     </style>
-    <color name="bg">#17130F</color>
+    <color name="bg">#FFFFFF</color>
     <color name="icon_bg">#F08C1C</color>
 </resources>
