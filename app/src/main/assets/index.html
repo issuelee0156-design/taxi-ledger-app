@@ -274,7 +274,7 @@ function calc(){
   const {base,goal}=T(),done=total>=goal,allow=S().baseOff+(done?S().extraOff:0);
   const today=shiftDate();
   const open=keys.filter(k=>k>=today&&!db.sales[k]&&!db.off[k]).length;
-  const avail=Math.max(open-Math.max(S().baseOff-off,0),0);
+  const avail=open; // every day not marked off counts as a work day
   return {y,m,keys,total,days,off,base,goal,done,allow,avail,isPast:keys[keys.length-1]<today};
 }
 const perDay=(rest,n)=>won(Math.ceil(rest/n/1000)*1000);
@@ -293,7 +293,7 @@ function renderMeter(){
     $(id+'V').textContent=left<=0?'달성 ✓':won(left)+'원';
     $(id+'S').textContent=label+' '+won(target)+'원'};
   setLine('lBase',r.base,'기준금');setLine('lGoal',r.goal,'성과금 기준');
-  // projection: total so far + daily average x remaining work days (after the remaining basic off days)
+  // projection: total so far + daily average x remaining days not marked as off
   const showProj=!r.isPast&&r.days>0;$('lProj').hidden=!showProj;
   if(showProj){const proj=Math.round((r.total+r.total/r.days*r.avail)/1000)*1000;
     $('lProjV').textContent=won(proj)+'원';
